@@ -219,6 +219,18 @@ over `@authlock/core`.
   sockets and real Postgres (gated), chunking + epoch-bump degradation, and the
   fail-open paths. A **bare-Express two-instance sample** is the neutrality
   acceptance test.
+- **A gated suite that skips in CI is a failure, not a pass.** The real-backend
+  specs (`packages/core/test/integration`) skip when `STALEFREE_POSTGRES_URL`
+  or `STALEFREE_MYSQL_URL` is unset, so `npm test`, forks and laptops without
+  Docker stay green. CI must never run them through `npm run
+  test:integration`, which reports a run where every suite skipped as green:
+  the `store-integration` job runs `npm run test:integration:strict`
+  (`scripts/run-integration-strict.mjs`), which reads a TAP copy of the run and
+  fails on zero tests or on any skipped or todo test or suite, naming them, and
+  `test:full` does the same locally. Every job that provides a database sets
+  both variables on the step that runs the strict runner; a new gated spec, or
+  a new variable that gates one, goes into that job and that step in the same
+  PR.
 - A cold-consumer smoke against the packed tarball before any release.
 
 ### 5. Security Review Requirements (MANDATORY)

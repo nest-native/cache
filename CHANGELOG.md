@@ -5,6 +5,15 @@ are tracked here.
 
 ## Unreleased
 
+- **CI: the real-backend job fails when a gated suite skips.** The Postgres and
+  MySQL round-trips skip themselves without `STALEFREE_POSTGRES_URL` /
+  `STALEFREE_MYSQL_URL`, and `store-integration` passed even when every suite
+  skipped. It now runs `npm run test:integration:strict`
+  (`scripts/run-integration-strict.mjs`), which fails on any skipped or todo
+  test or suite and on an empty run, and names what did not run; `test:full`
+  uses it too. `npm test` and `npm run test:integration` still skip without a
+  database. No package change.
+
 - **Dependency advisories, published package unchanged.** The dev tree takes
   `proxy-addr` 2.0.8 (GHSA-jqcg-44mw-7w3h, critical, through Express). In
   `website/`: `shell-quote` 1.12, `compression` 1.8.2, `source-map-js` 1.2.2 and
