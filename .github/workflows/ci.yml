@@ -152,7 +152,9 @@ jobs:
     # The only job with DB services: it runs the gated store/bus round-trips
     # (test/integration), which skip everywhere else because
     # STALEFREE_POSTGRES_URL and STALEFREE_MYSQL_URL are unset. The main suite
-    # stays hermetic.
+    # stays hermetic. This job runs them through test:integration:strict, which
+    # fails if any spec or suite did not run, so a URL that never reaches the
+    # process cannot pass as green.
     services:
       postgres:
         image: postgres:16
@@ -189,8 +191,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run gated store round-trips
-        run: npm run test:integration
+      - name: Run gated store round-trips (fails on any skip)
+        run: npm run test:integration:strict
         env:
           STALEFREE_POSTGRES_URL: postgres://stalefree:stalefree@127.0.0.1:5432/stalefree
           STALEFREE_MYSQL_URL: mysql://root:stalefree-ci-password@127.0.0.1:3306/stalefree
