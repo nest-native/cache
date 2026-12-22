@@ -59,7 +59,7 @@
     "better-sqlite3": "^12.11.1",
     "c8": "^12.0.0",
     "drizzle-orm": "^0.45.2",
-    "mysql2": "^3.11.0",
+    "mysql2": "^3.27.0",
     "pg": "^8.22.0",
     "reflect-metadata": "^0.2.2",
     "rimraf": "^6.1.4",
