@@ -109,20 +109,20 @@ over `@authlock/core`.
   NestJS 10, 11, and 12. A new peer major is **widened into the range, never
   swapped in**: (1) the published `peerDependencies` range widens; (2) the
   `@nestjs/*` devDependencies — and therefore the lockfile every default CI
-  job installs — stay on the older major (11.x today) so the default suite
-  keeps testing that; (3) the `nestjs-compat` CI matrix gets an entry for the
-  new end. That matrix is what makes every end of the range a tested claim:
-  one entry per end installs it with `npm install --no-save --workspaces
+  job installs — stay on the older major at first and move later, as a
+  separate decision (they are on 12.x today); (3) the `nestjs-compat` CI matrix
+  tests every end the default install does not. That matrix is what makes every
+  end of the range a tested claim: each entry installs one version with `npm install --no-save --workspaces
   --include-workspace-root` on top of the lockfile (the workspace flags are
   load-bearing even though only the root declares `@nestjs/*`: a root-only
   `--workspace-root` install fails ERESOLVE because npm swaps the four
-  peer-linked packages one at a time inside the 11 tree and trips over
-  `platform-express@11` still peering on `core@^11`; declaring the specs
+  peer-linked packages one at a time inside the lockfile's tree and trips
+  over a `platform-express` still peering on the other `core` major; declaring the specs
   from every workspace makes npm re-resolve the set as a whole), proves the
   tree, then runs the adapter typecheck, the core suite, and the adapter
   suite. The `10 floor` entry pins `10.3.2`, the `11 floor` entry `11.0.0`,
-  exactly, with the reasons next to the pins; the `12` entry floats on
-  `^12.0.0`. A floor is an install-graph fact, not a source fact: nothing
+  exactly, with the reasons next to the pins; the `11 latest` entry
+  floats on `^11.0.0`. A floor is an install-graph fact, not a source fact: nothing
   the adapter uses was added by a later 10.x or 11.x, but `@nestjs/common`
   10.0.0–10.3.1 peer on `reflect-metadata ^0.1.12` and this repo pins
   `^0.2.2`, so 10.3.2 — the first 10.x whose peer admits 0.2 — is the oldest
@@ -140,7 +140,7 @@ over `@authlock/core`.
   Before a leg tests anything, `scripts/check-nestjs-resolution.mjs <spec>`
   proves the tree is the one it claims: it requires the *exact* pinned
   version from inside every workspace (a downgrade that silently no-ops
-  leaves the lockfile's 11.x in place, and "still 11" passes a major check),
+  leaves the lockfile's version in place),
   fails on nested copies, and checks every peer range in the NestJS
   ecosystem — every installed package at any depth that is `@nestjs/*` or
   peers on one, the adapter's own published range included — against the
@@ -168,22 +168,21 @@ over `@authlock/core`.
   import comes from the `@nestjs/common` / `@nestjs/testing` roots — and that
   is the intended state: the stable-primitives rule above already forbids
   reaching into internals. If a deep import ever becomes unavoidable it must
-  name a file, and the `nestjs-compat` matrix's `12` leg is the enforcement
-  here: a directory import fails its typecheck and suite on 12, which the
-  11.x install would never notice. Do not reach for
+  name a file, and the default install, on 12, is the enforcement here: a
+  directory import fails the typecheck and suite there, which an 11.x install would
+  never notice. Do not reach for
   `@nestjs/common/interfaces/controllers/controller.interface` as a workaround
   — still an internal path, and 12 defines that type as plain `object` anyway.
-- **The default major flips on a trigger, not per PR.** The devDependencies
-  and the lockfile move from 11 to 12 when either NestJS 12 exceeds 50% of
-  `@nestjs/core`'s weekly downloads or NestJS 11 stops receiving patches,
-  whichever comes first. Read the split from
-  `https://api.npmjs.org/versions/@nestjs%2Fcore/last-week` (on 2026-09-12:
-  11 at 71%, 10 at 19%, 12 at 5%). NestJS has no LTS; the previous major has
-  received patches for roughly a year after the next one shipped. Flipping
-  means the `12` matrix entry becomes the default install, the `10 floor` and
-  `11 floor` entries stay, and the standing grouped dependabot PR for the peer
-  set is merged. Until then that PR stays open as the signal that the upgrade
-  is one merge away — a green run is not a reason to merge it.
+- **The default install is on NestJS 12 since 2026-12-24.** The devDependencies
+  and the lockfile moved from 11 to 12 together, with the grouped Dependabot
+  update for the peer set. The published range did not change: NestJS 11 stays in
+  it for as long as NestJS patches 11, and the `nestjs-compat` matrix tests
+  `10 floor`, `11 floor` and `11 latest` (`^11.0.0`) on every run. On that date 11 had 54% of
+  `@nestjs/core`'s weekly downloads and 12 had 30%
+  (`https://api.npmjs.org/versions/@nestjs%2Fcore/last-week`), so a red 11 leg
+  blocks a release like any other job. The next major follows the same order:
+  widen the published range, test the new end in a leg of its own, and move the
+  default install later, as a separate decision.
 - **Dual CommonJS/ESM publishing is a dated non-goal; revisit in 2027.**
   Every community NestJS library that supports 12 today (nestjs-cls,
   nestjs-pino, the OpenTelemetry and throttler packages) publishes CommonJS
@@ -266,7 +265,13 @@ over `@authlock/core`.
   except webpack's runtime chunk are byte-identical, and with
   `future.faster.ssgWorkerThreads` switched on (it is off here, so Docusaurus
   never loads `tinypool`) the site builds through a `tinypool` 2 worker pool.
-  Drop both overrides once Docusaurus moves to those majors.
+  Drop the overrides once Docusaurus moves to
+  those majors.
+  In 2026-12 `domutils` (fixed in 4.1.0) and `parse5` (fixed in 8.1.1) joined
+  them the same way: cheerio, css-select, htmlparser2 and renderkid ask for
+  `domutils` 2 or 3, and `parse5` 7. With both overridden, and
+  `postcss-selector-parser` at 7.2.1, the built site is byte-identical file by
+  file (nest-native/kafka, 2026-12-24).
 
 ### 6. Release version synchronization (MANDATORY)
 

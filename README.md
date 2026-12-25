@@ -63,11 +63,10 @@ await cache.invalidateTags([`project:${id}`]);
 | NestJS (`@nest-native/cache` peer) | `^10.0.0 \|\| ^11.0.0 \|\| ^12.0.0` |
 | `drizzle-orm` (`@stalefree/core` optional peer) | `^0.44.0 \|\| ^0.45.0` |
 
-Each NestJS major in that range is exercised in CI, not just declared: 10 and
-11 typecheck the adapter, and 12 gets the full run (typecheck + both suites)
-on an install that provably resolves `@nestjs/*@12` inside the adapter
-workspace. The devDependencies and the lockfile stay on 11.x on purpose, so
-both ends of the range are tested claims — see the
+Each NestJS major in that range is exercised in CI, not just declared: the
+devDependencies and the lockfile are on 12.x, and 10 and 11 get the full run too
+(typecheck + both suites) on installs that provably resolve `@nestjs/*` at the
+leg's version inside the adapter workspace — see the
 [support policy](https://nest-native.dev/cache/docs/support-policy).
 
 ## Coherence across instances: pick your bus
@@ -99,7 +98,7 @@ bare-Express sample lives in [`sample/`](sample/00-express-two-instances)
 - `npm run infra:up && npm run test:full` — adds gated round-trips against real Postgres + MySQL (Docker, local-only), through the strict runner that fails if any of them skipped
 - `npm run test:integration` runs the gated round-trips alone and skips what has no database; `npm run test:integration:strict` (what CI's `store-integration` job runs) fails instead if any spec or suite skipped
 - `npm run sample` — the two-process invalidation smoke
-- CI adds a NestJS compatibility matrix (`nestjs-compat`): every end of the adapter's peer range — `10.3.2` and `11.0.0` pinned exactly, with the reasons next to the pins, and `^12` — installed on top of the 11.x lockfile with `--no-save`, every workspace proven to resolve exactly that with every NestJS-ecosystem peer range satisfied, then the adapter typecheck and both suites again
+- CI adds a NestJS compatibility matrix (`nestjs-compat`): the older majors of the adapter's peer range — `10.3.2` and `11.0.0` pinned exactly, with the reasons next to the pins, and the newest `^11` — installed on top of the 12.x lockfile with `--no-save`, every workspace proven to resolve exactly that with every NestJS-ecosystem peer range satisfied, then the adapter typecheck and both suites again
 - The binding constitution is [GUIDELINES_NEST_CACHE.md](GUIDELINES_NEST_CACHE.md); `main` is PR-only
 
 MIT licensed. Part of the [nest-native](https://github.com/nest-native) family.

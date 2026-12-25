@@ -29,10 +29,10 @@ A new peer major is **widened into the range, never swapped in**:
 
 1. the published `peerDependencies` range widens to include the new major;
 2. the devDependencies — and therefore the lockfile every default CI job
-   installs — stay on the older major, so the default suite keeps testing that
-   end;
-3. the `nestjs-compat` CI matrix gets an entry for the new end: each entry
-   installs one end of the range with `--no-save` on top of that lockfile,
+   installs — stay on the older major at first, so the default suite keeps
+   testing that end, and move to the new one later as a separate decision;
+3. the `nestjs-compat` CI matrix tests every end the default install does not:
+   each entry installs one version with `--no-save` on top of that lockfile,
    proves every workspace resolves exactly it, and runs the typecheck and the
    suites.
 
@@ -42,22 +42,20 @@ Every end of the range is then a tested claim. The published range is
 `@nestjs/common` 10.0.0–10.3.1 peer on `reflect-metadata ^0.1.12` while this
 repo (like any consumer on reflect-metadata 0.2) pins `^0.2.2`, so 10.3.2 is
 the oldest 10 that installs at all; nothing the adapter uses was added by a
-later 10.x or 11.x. The `12` entry floats on `^12.0.0`. NestJS 12 (released
-2026-08-27; ESM-only; Node `>=22.12` on this support line, see above) is the
-live example of step 3: on Node 22 (the newest 22.x, above that floor) the
-leg installs `@nestjs/*@^12` in every workspace (`--no-save`; a root-only
-install cannot swap a peer-linked set in place), proves from inside every
-workspace that each package resolved to 12 from the root `node_modules` with
-every NestJS-ecosystem peer range satisfied, and re-runs the adapter typecheck
-and both test suites. The bare-Express sample has no `@nestjs/*` anywhere — it
-is the framework-neutrality proof — so it is not part of the matrix.
+later 10.x or 11.x. The `11 latest` entry floats on `^11.0.0`.
+
+NestJS 12 (released 2026-08-27, ESM-only) entered the range this way: it was
+first tested in its own leg, and since 2026-12-24 it is what the default install,
+the suites and the samples run on. NestJS 10 and 11 stay in the published range
+and in the matrix, where each leg proves from inside every workspace that each
+`@nestjs/*` package resolved to its version from the root `node_modules`.
 
 ## What NestJS 12 changed, and what it means here
 
 - **ESM-only, with an exports map.** A deep import that names a directory under
   `@nestjs/*` (for example `@nestjs/common/interfaces`) no longer resolves. The
   adapter imports only from the `@nestjs/common` and `@nestjs/testing` roots,
-  and the 12 leg fails on any directory import that ever creeps in.
+  and the default suite, on 12, fails on any directory import that ever creeps in.
 - **Lifecycle hooks are ordered by module-hierarchy level.** Two providers may
   see the same hook in a different order than on 11. The adapter's only hook
   is `onApplicationShutdown`, which detaches the cache from the bus — a
